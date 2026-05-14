@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>CherryPick — Settings</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0f14;
+      --surface: #161921;
+      --surface2: #1e2330;
+      --border: #2a2f3d;
+      --accent: #4f8ef7;
+      --accent-glow: rgba(79,142,247,0.18);
+      --success: #3dd68c;
+      --error: #f76f6f;
+      --text: #e8ecf5;
+      --muted: #6b7592;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .page { width: 100%; max-width: 560px; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+    .logo-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .field-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    input[type="text"]::placeholder { color: var(--muted); }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .btn {
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover { background: #6ba3ff; box-shadow: 0 0 16px var(--accent-glow); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      display: none;
+    }
+    .status-msg.success {
+      display: block;
+      background: rgba(61,214,140,0.08);
+      border: 1px solid rgba(61,214,140,0.25);
+      color: var(--success);
+    }
+    .status-msg.error {
+      display: block;
+      background: rgba(247,111,111,0.08);
+      border: 1px solid rgba(247,111,111,0.25);
+      color: var(--error);
+    }
+
+    .install-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .install-card .card-title { margin-bottom: 12px; }
+    .install-steps {
+      list-style: none;
+      counter-reset: steps;
+    }
+    .install-steps li {
+      counter-increment: steps;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .install-steps li::before {
+      content: counter(steps);
+      min-width: 22px; height: 22px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    code {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo-icon">🍒</div>
+    <div>
+      <div class="logo-text">CherryPick</div>
+      <div class="logo-sub">Extension Settings</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Repository Configuration</div>
+
+    <div class="field">
+      <label for="repo-path">Local Repository Path</label>
+      <div class="field-desc">Absolute path to your local git repo. If the folder doesn't exist, the extension will clone it automatically.</div>
+      <input type="text" id="repo-path" placeholder="/Users/you/projects/my-repo  or  C:\Projects\my-repo" />
+    </div>
+
+    <div class="field">
+      <label for="clone-url">Clone URL</label>
+      <div class="field-desc">Used to clone the repo if the local path is missing. SSH or HTTPS.</div>
+      <input type="text" id="clone-url" placeholder="git@bitbucket.org:workspace/repo.git" />
+    </div>
+
+    <div class="field">
+      <label for="remote-name">Remote name <span style="color:var(--muted);font-weight:400">(optional, default: origin)</span></label>
+      <input type="text" id="remote-name" placeholder="origin" />
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="test-btn">Test Connection</button>
+      <button class="btn btn-primary" id="save-btn">Save Settings</button>
+    </div>
+
+    <div class="status-msg" id="status-msg"></div>
+  </div>
+
+  <div class="install-card">
+    <div class="card-title">Native Host Setup (one-time)</div>
+    <ol class="install-steps">
+      <li>Make sure <code>Python 3</code> and <code>git</code> are installed on your system.</li>
+      <li>In the <code>native-host/</code> folder, run:<br>
+        <strong>macOS/Linux:</strong> <code>./install.sh</code><br>
+        <strong>Windows:</strong> <code>install.bat</code>
+      </li>
+      <li>The installer registers the native messaging host with Chrome — no restart needed.</li>
+      <li>Click <strong>Test Connection</strong> above to verify everything is working.</li>
+    </ol>
+  </div>
+
+</div>
+<script src="options.js"></script>
+</body>
+</html>

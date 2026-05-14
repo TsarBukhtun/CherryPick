@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BitBucket Cherry Picker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;700;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161921;
+      --surface2: #1e2330;
+      --border: #2a2f3d;
+      --accent: #4f8ef7;
+      --accent-glow: rgba(79,142,247,0.18);
+      --success: #3dd68c;
+      --error: #f76f6f;
+      --warn: #f7b94f;
+      --text: #e8ecf5;
+      --muted: #6b7592;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      width: 360px;
+      min-height: 200px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-icon {
+      width: 26px; height: 26px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .logo-text {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .settings-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); padding: 4px;
+      border-radius: 4px; transition: color 0.15s;
+      font-size: 16px;
+    }
+    .settings-btn:hover { color: var(--text); }
+
+    /* Main content */
+    .content { padding: 14px 16px; }
+
+    /* PR info card */
+    .pr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .pr-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .pr-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .branch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .branch-tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      color: var(--accent);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .arrow { color: var(--muted); font-size: 12px; }
+
+    /* Section */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* Branch select */
+    .branch-select-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .branch-select-wrap select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 9px 32px 9px 12px;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    .branch-select-wrap select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .branch-select-wrap::after {
+      content: '▾';
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    /* Cherry pick button */
+    .pick-btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+    .pick-btn:hover:not(:disabled) {
+      background: #6ba3ff;
+      box-shadow: 0 0 20px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .pick-btn:active:not(:disabled) { transform: translateY(0); }
+    .pick-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pick-btn.loading { pointer-events: none; }
+
+    /* Spinner */
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .pick-btn.loading .spinner { display: block; }
+    .pick-btn.loading .btn-text { opacity: 0.7; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Status / log */
+    .status-box {
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.6;
+      display: none;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .status-box.success {
+      display: block;
+      background: rgba(61,214,140,0.08);
+      border: 1px solid rgba(61,214,140,0.25);
+      color: var(--success);
+    }
+    .status-box.error {
+      display: block;
+      background: rgba(247,111,111,0.08);
+      border: 1px solid rgba(247,111,111,0.25);
+      color: var(--error);
+    }
+    .status-box.info {
+      display: block;
+      background: rgba(79,142,247,0.08);
+      border: 1px solid rgba(79,142,247,0.2);
+      color: var(--accent);
+    }
+
+    /* States */
+    .state-screen {
+      padding: 30px 16px;
+      text-align: center;
+      display: none;
+    }
+    .state-screen.active { display: block; }
+    .state-icon { font-size: 28px; margin-bottom: 10px; }
+    .state-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .state-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .state-action {
+      margin-top: 14px;
+      padding: 9px 18px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .state-action:hover { border-color: var(--accent); color: var(--accent); }
+
+    #main-ui { display: none; }
+    #main-ui.active { display: block; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🍒</div>
+    <span class="logo-text">CherryPick</span>
+  </div>
+  <button class="settings-btn" id="open-settings" title="Settings">⚙</button>
+</div>
+
+<!-- Not on PR page -->
+<div class="state-screen" id="state-not-pr">
+  <div class="state-icon">🔍</div>
+  <div class="state-title">No Pull Request detected</div>
+  <div class="state-desc">Open a BitBucket Pull Request page to use this extension.</div>
+</div>
+
+<!-- Not configured -->
+<div class="state-screen" id="state-not-configured">
+  <div class="state-icon">⚙️</div>
+  <div class="state-title">Setup required</div>
+  <div class="state-desc">Configure your local repository path and clone URL in settings first.</div>
+  <button class="state-action" id="go-to-settings">Open Settings</button>
+</div>
+
+<!-- Native host not found -->
+<div class="state-screen" id="state-no-native">
+  <div class="state-icon">🔌</div>
+  <div class="state-title">Native host not installed</div>
+  <div class="state-desc">Run <code style="background:var(--surface2);padding:2px 5px;border-radius:3px;font-family:var(--mono)">install.sh</code> (or <code style="background:var(--surface2);padding:2px 5px;border-radius:3px;font-family:var(--mono)">install.bat</code> on Windows) from the native-host folder to enable git operations.</div>
+</div>
+
+<!-- Main UI -->
+<div id="main-ui">
+  <div class="content">
+
+    <div class="pr-card">
+      <div class="pr-label">Pull Request</div>
+      <div class="pr-title" id="pr-title">Loading…</div>
+      <div class="branch-row">
+        <span class="branch-tag" id="source-branch">–</span>
+        <span class="arrow">→</span>
+        <span class="branch-tag" id="target-branch">–</span>
+      </div>
+    </div>
+
+    <div class="section-label">Cherry-pick into</div>
+    <div class="branch-select-wrap">
+      <select id="branch-select">
+        <option value="">Loading branches…</option>
+      </select>
+    </div>
+
+    <button class="pick-btn" id="cherry-btn" disabled>
+      <div class="spinner"></div>
+      <span class="btn-text">🍒 Cherry Pick &amp; Push</span>
+    </button>
+
+    <div class="status-box" id="status-box"></div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
